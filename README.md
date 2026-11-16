@@ -68,17 +68,17 @@ npm run build
 ## YouTube configuration
 The YouTube Data API is used for subscriber counts and the video feed on the home page and related routes.
 
-1 - Enable YouTube Data API v3 in Google Cloud.
-2 - Obtain the channel ID and an API key.
-3 - Create a file named client/.env.
-4 - Add your values:
+1. Enable YouTube Data API v3 in Google Cloud.
+2. Obtain the channel ID and an API key.
+3. Create a file named client/.env.
+4. Add your values:
 
 ```bash
 VITE_YOUTUBE_CHANNEL_ID=your_channel_id
 VITE_YOUTUBE_API_KEY=your_api_key
 ```
 
-5 - Restart the Vite development server after creating or changing .env.
+5. Restart the Vite development server after creating or changing .env.
 
 The frontend reads these values with:
 
