@@ -4,8 +4,8 @@ import { videos as defaultVideos, stats as defaultStats } from '../data/data.js'
 // =========================================================================
 // ⚙️ REPLACE WITH YOUR REAL YOUTUBE DETAILS
 // =========================================================================
-const YOUTUBE_CHANNEL_ID = 'UCDpJU6XpQmbiYb7fZdFQQDA'; // e.g., UC...
-const YOUTUBE_API_KEY = 'AIzaSyC0Zi17YbyIFlkIy8QO8705sS9q72Xofi4';       // e.g., AIzaSy...
+const YOUTUBE_CHANNEL_ID = import.meta.env.VITE_YOUTUBE_CHANNEL_ID || '';
+const YOUTUBE_API_KEY = import.meta.env.VITE_YOUTUBE_API_KEY || '';
 // =========================================================================
 
 function parseISO8601Duration(durationString) {
@@ -114,7 +114,7 @@ export function useYouTubeVideos() {
                 featured: index < 3,
                 topic: isShort ? 'Gilgit-Baltistan' : 'Travel',
                 title,
-                desc: snippet.description || 'Watch the full video on North Way Guide Official.',
+                desc: snippet.description || 'Watch the full video on Lagaam Official.',
               };
             });
 
