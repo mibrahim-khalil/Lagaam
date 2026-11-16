@@ -1,0 +1,12 @@
+{
+  "name": "lagaam",
+  "private": true,
+  "description": "Lagaam website: React client now, Express and MongoDB server to follow",
+  "scripts": {
+    "dev": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "preview": "npm --prefix client run preview"
+  },
+  "repository": { "type": "git", "url": "git+https://github.com/Furqan54/Lagaam.git" },
+  "license": "ISC"
+}
