@@ -8,13 +8,21 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
 export default function Footer() {
   return (
     <footer className="footer">
-      <div className="footer-watermark" aria-hidden="true">LAGAAM</div>
+      <div className="footer-watermark" aria-hidden="true">
+        LAGAAM
+      </div>
       <div className="container">
         <div className="footer-grid">
           <div>
-            <Link className="brand" to="/" aria-label="Lagaam home"><Logo /></Link>
-            <p className="footer-blurb">Unfiltered stories on crime, power, history and the economy. Barhnay do.</p>
-            <p className="footer-mail">Collaborate: <a href={`mailto:${CHANNEL.email}`}>{CHANNEL.email}</a></p>
+            <Link className="brand" to="/" aria-label="Lagaam home">
+              <Logo />
+            </Link>
+            <p className="footer-blurb">
+              Unfiltered stories on crime, power, history and the economy. Barhnay do.
+            </p>
+            <p className="footer-mail">
+              Collaborate: <a href={`mailto:${CHANNEL.email}`}>{CHANNEL.email}</a>
+            </p>
           </div>
           <div>
             <h4>Watch</h4>
@@ -31,18 +39,31 @@ export default function Footer() {
           </div>
           <div>
             <h4>Follow</h4>
-            <a href={CHANNEL.url} {...external}><Icon name="youtube" /> YouTube</a>
-            <a href={CHANNEL.instagram} {...external}><Icon name="instagram" /> Instagram</a>
-            <a href={CHANNEL.tiktok} {...external}><Icon name="tiktok" /> TikTok</a>
-            <a href={CHANNEL.facebook} {...external}><Icon name="facebook" /> Facebook</a>
-            <a href={CHANNEL.patreon} {...external}><Icon name="patreon" /> Patreon</a>
+            {/* FIXED: Changed CHANNEL.url -> CHANNEL.youtube */}
+            <a href={CHANNEL.youtube} {...external}>
+              <Icon name="youtube" /> YouTube
+            </a>
+            <a href={CHANNEL.instagram} {...external}>
+              <Icon name="instagram" /> Instagram
+            </a>
+            <a href={CHANNEL.tiktok} {...external}>
+              <Icon name="tiktok" /> TikTok
+            </a>
+            <a href={CHANNEL.facebook} {...external}>
+              <Icon name="facebook" /> Facebook
+            </a>
+            <a href={CHANNEL.patreon} {...external}>
+              <Icon name="patreon" /> Patreon
+            </a>
           </div>
         </div>
         <div className="footer-fine">
           <span>Design demo, not the final theme. Videos and thumbnails belong to their owners.</span>
           <a className="devby" href="https://cyberxsoft.net" {...external}>
             <CyberXMark />
-            <span>Developed by <strong>CyberXSoft</strong></span>
+            <span>
+              Developed by <strong>CyberXSoft</strong>
+            </span>
           </a>
         </div>
       </div>
