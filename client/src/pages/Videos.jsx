@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { videos, TOPICS, topicBlurb, thumb } from '../data/data.js';
+import { TOPICS, topicBlurb, thumb } from '../data/data.js';
 import Icon, { TOPIC_ICON } from '../components/ui/Icon.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
 import PageHero from '../components/ui/PageHero.jsx';
@@ -8,14 +8,20 @@ import { RailButtons, RailTrack } from '../components/ui/Rail.jsx';
 import { VideoCard, ShortCard, EmptyState } from '../components/video/VideoCards.jsx';
 import { SubscribeButton, SubscribeStrip, CenterCta } from '../components/ui/Subscribe.jsx';
 import useTitle from '../hooks/useTitle.js';
+import { useYouTubeVideos } from '../hooks/useYouTubeVideos.js';
 
-const TYPES = [['all', 'All'], ['doc', 'Documentaries'], ['podcast', 'Podcasts'], ['short', 'Shorts']];
+const TYPES = [
+  ['all', 'All'],
+  ['doc', 'Documentaries'],
+  ['podcast', 'Podcasts'],
+  ['short', 'Shorts'],
+];
 
 export default function Videos() {
-  useTitle('All Videos — Lagaam');
+  useTitle('All Videos | Lagaam');
   const [params, setParams] = useSearchParams();
+  const { videos } = useYouTubeVideos();
 
-  // Filters live in the URL, so a filtered view can be shared or bookmarked.
   const type = TYPES.some(([k]) => k === params.get('type')) ? params.get('type') : 'all';
   const topic = TOPICS.includes(params.get('topic')) ? params.get('topic') : 'all';
   const q = params.get('q') || '';
@@ -27,13 +33,15 @@ export default function Videos() {
   };
 
   const query = q.trim().toLowerCase();
-  const match = videos.filter((v) =>
-    (type === 'all' || v.type === type) &&
-    (topic === 'all' || v.topic === topic) &&
-    (!query || v.title.toLowerCase().includes(query)));
+  const match = (videos || []).filter(
+    (v) =>
+      (type === 'all' || v.type === type) &&
+      (topic === 'all' || v.topic === topic) &&
+      (!query || v.title.toLowerCase().includes(query))
+  );
+
   const longForm = match.filter((v) => v.type !== 'short');
   const shorts = match.filter((v) => v.type === 'short');
-
   const shortsRail = useRail({ watch: shorts.map((s) => s.id).join() });
 
   return (
@@ -53,19 +61,39 @@ export default function Videos() {
             <div className="toolbar-row">
               <div className="segmented" role="group" aria-label="Format">
                 {TYPES.map(([k, label]) => (
-                  <button key={k} type="button" className={`seg ${type === k ? 'active' : ''}`} aria-pressed={type === k} onClick={() => update({ type: k })}>{label}</button>
+                  <button
+                    key={k}
+                    type="button"
+                    className={`seg ${type === k ? 'active' : ''}`}
+                    aria-pressed={type === k}
+                    onClick={() => update({ type: k })}
+                  >
+                    {label}
+                  </button>
                 ))}
               </div>
               <label className="search">
                 <Icon name="search" />
-                <input type="search" placeholder="Search titles" aria-label="Search videos" value={q} onChange={(e) => update({ q: e.target.value })} />
+                <input
+                  type="search"
+                  placeholder="Search titles"
+                  aria-label="Search videos"
+                  value={q}
+                  onChange={(e) => update({ q: e.target.value })}
+                />
               </label>
             </div>
             <div className="chips" role="group" aria-label="Topic">
               <span className="chips-label">Topic</span>
               {['all', ...TOPICS].map((t) => (
-                <button key={t} type="button" className={`chip ${topic === t ? 'active' : ''}`} aria-pressed={topic === t} onClick={() => update({ topic: t })}>
-                  {t === 'all' ? 'All topics' : <><Icon name={TOPIC_ICON[t]} />{t}</>}
+                <button
+                  key={t}
+                  type="button"
+                  className={`chip ${topic === t ? 'active' : ''}`}
+                  aria-pressed={topic === t}
+                  onClick={() => update({ topic: t })}
+                >
+                  {t === 'all' ? 'All topics' : <><Icon name={TOPIC_ICON?.[t] || 'film'} />{t}</>}
                 </button>
               ))}
             </div>
@@ -74,9 +102,18 @@ export default function Videos() {
           <p className="result-count">{match.length} video{match.length === 1 ? '' : 's'}</p>
 
           {longForm.length > 0 && (
-            <div className="grid-3">{longForm.map((v, i) => <VideoCard key={v.id} v={v} i={i} />)}</div>
+            <div className="grid-3">
+              {longForm.map((v, i) => (
+                <VideoCard key={v.id} v={v} i={i} />
+              ))}
+            </div>
           )}
-          {!longForm.length && !shorts.length && <div className="grid-3"><EmptyState /></div>}
+
+          {!longForm.length && !shorts.length && (
+            <div className="grid-3">
+              <EmptyState />
+            </div>
+          )}
 
           {shorts.length > 0 && (
             <div>
@@ -88,10 +125,13 @@ export default function Videos() {
                 <RailButtons rail={shortsRail} />
               </div>
               <RailTrack rail={shortsRail}>
-                {shorts.map((v, i) => <ShortCard key={v.id} v={v} i={i} />)}
+                {shorts.map((v, i) => (
+                  <ShortCard key={v.id} v={v} i={i} />
+                ))}
               </RailTrack>
             </div>
           )}
+
           <CenterCta label="Subscribe to Lagaam" />
         </div>
       </section>
@@ -105,21 +145,21 @@ export default function Videos() {
           </Reveal>
           <div className="flip-grid">
             {TOPICS.map((t, i) => {
-              const sample = videos.find((v) => v.topic === t && v.type !== 'short') ?? videos.find((v) => v.topic === t);
-              const n = videos.filter((v) => v.topic === t).length;
+              const sample = (videos || []).find((v) => v.topic === t && v.type !== 'short') ?? (videos || []).find((v) => v.topic === t);
+              const n = (videos || []).filter((v) => v.topic === t).length;
               return (
-                <Reveal as={Link} key={t} className="flip" i={i} to={`/videos?topic=${encodeURIComponent(t)}`} aria-label={`${t}: ${topicBlurb[t]}`}>
+                <Reveal as={Link} key={t} className="flip" i={i} to={`/videos?topic=${encodeURIComponent(t)}`} aria-label={`${t}: ${topicBlurb[t] || ''}`}>
                   <div className="flip-inner">
                     <div className="face front">
-                      <img className="bg" src={thumb(sample.id)} alt="" loading="lazy" />
-                      <Icon name={TOPIC_ICON[t]} className="mark" />
+                      {sample && <img className="bg" src={thumb(sample)} alt="" loading="lazy" />}
+                      <Icon name={TOPIC_ICON?.[t] || 'film'} className="mark" />
                       <span className="tag">{n} videos</span>
                       <h3>{t}</h3>
                     </div>
                     <div className="face back">
-                      <Icon name={TOPIC_ICON[t]} className="mark" />
+                      <Icon name={TOPIC_ICON?.[t] || 'film'} className="mark" />
                       <h3>{t}</h3>
-                      <p>{topicBlurb[t]}</p>
+                      <p>{topicBlurb[t] || 'Explore our stories.'}</p>
                       <span className="more">Explore <Icon name="arrow" /></span>
                     </div>
                   </div>
