@@ -1,86 +1,141 @@
-// Content for Northway Guide. Shapes mirror the "Video" model.
-
+// =========================================================================
+// 1. OFFICIAL LAGAAM CHANNEL & SOCIAL LINKS
+// =========================================================================
 export const CHANNEL = {
   name: 'Lagaam',
-  handle: '@lagaamtv',
-  url: 'https://www.youtube.com/@northwayguidepk',          // YouTube
-  playlistPodcasts: 'https://www.youtube.com/@northwayguidepk/playlists',
-  shortsUrl: 'https://www.youtube.com/@northwayguidepk/shorts',
-  patreon: '',  // Patreon
-  instagram: 'https://www.instagram.com',  // instagram
-  tiktok: 'https://www.tiktok.com', // tiktok
-  facebook: 'https://www.facebook.com', // Facebook
-  email: 'rabta@lagaam.tv',                          // Contact email
+  tagline: "Stories Pakistan Doesn't Tell",
+  url: 'https://lagaam.tv', // The website
+  email: 'rabta@lagaam.tv',
+  // THE FIX: Ensure this is the full YouTube URL
+  youtube: 'https://www.youtube.com/@LagaamtvOfficial', 
+  youtubeHandle: '@LagaamtvOfficial',
+  subscribeUrl: 'https://www.youtube.com/@LagaamtvOfficial?sub_confirmation=1',
+  instagram: 'https://instagram.com/lagaam.tv',
+  tiktok: 'https://tiktok.com/@lagaam.tv',
+  facebook: 'https://facebook.com/lagaam.tv',
+  twitter: 'https://twitter.com/lagaamtv',
+  patreon: 'https://patreon.com/lagaam',
 };
 
-export const thumb = (id) => `https://img.youtube.com/vi/${id}/maxresdefault.jpg`;
-export const thumbSmall = (id) => `https://img.youtube.com/vi/${id}/mqdefault.jpg`;
-export const watchHref = (v) => `/watch/${v.id}`;
-export const youtubeUrl = (v) =>
-  v.type === 'short' ? `https://www.youtube.com/shorts/${v.id}` : `https://www.youtube.com/watch?v=${v.id}`;
-
-export const TYPE_LABEL = { doc: 'Documentary', podcast: 'Podcast', short: 'Short' };
-
-export const PREVIEW_SECONDS = { doc: 45, podcast: 45, short: 15 };
-export const previewRange = (v) => v.preview ?? [0, PREVIEW_SECONDS[v.type] ?? 45];
-
-export const TOPICS = ['Travel', 'Culture', 'Gilgit-Baltistan', 'Tourism', 'Reviews'];
-
-const GENERIC = 'Watch the full video on North Way Guide Official.';
-
-export const videos = [
-  // ---- Long Videos / Documentaries (7 items) ----
-  { 
-    id: 'A5wjOYes6Zs', // 👈 YOUR REAL VIDEO ID FROM SCREENSHOT!
-    type: 'doc', 
-    featured: true, 
-    topic: 'Reviews', 
-    title: 'A wonderful review from @sam.bedz, our guest from England!', 
-    desc: 'Sam shares his unforgettable experience exploring Gilgit-Baltistan with North Way Guide.' 
-  },
-  { id: 'A5wjOYes6Zs', type: 'doc', featured: true, topic: 'Travel', title: 'Exploring Gilgit Baltistan Valleys', desc: GENERIC },
-  { id: 'A5wjOYes6Zs', type: 'doc', featured: true, topic: 'Tourism', title: 'Northern Pakistan Travel Experience', desc: GENERIC },
-  { id: 'A5wjOYes6Zs', type: 'doc', topic: 'Culture', title: 'Hospitality and Traditions in Northern Pakistan', desc: GENERIC },
-  { id: 'A5wjOYes6Zs', type: 'doc', topic: 'Gilgit-Baltistan', title: 'Scenic Mountain Treks & Tours', desc: GENERIC },
-  { id: 'A5wjOYes6Zs', type: 'doc', topic: 'Tourism', title: 'Guided Tours in Pakistan', desc: GENERIC },
-  { id: 'A5wjOYes6Zs', type: 'doc', topic: 'Reviews', title: 'Guest Testimonials & Highlights', desc: GENERIC },
-
-  // ---- Podcasts / Conversations (4 items) ----
-  { id: 'A5wjOYes6Zs', type: 'podcast', featured: true, topic: 'Travel', title: 'Travel Stories & Guest Experiences', desc: 'Hear real stories from travelers visiting Pakistan.' },
-  { id: 'A5wjOYes6Zs', type: 'podcast', topic: 'Tourism', title: 'Essential Tips for Visiting Gilgit-Baltistan', desc: GENERIC },
-  { id: 'A5wjOYes6Zs', type: 'podcast', topic: 'Gilgit-Baltistan', title: 'Exploring Pakistan Safely with Guides', desc: GENERIC },
-  { id: 'A5wjOYes6Zs', type: 'podcast', topic: 'Culture', title: 'Preserving Culture through Tourism', desc: GENERIC },
-
-  // ---- Shorts (6 items) ----
-  { id: 'A5wjOYes6Zs', type: 'short', topic: 'Travel', title: 'Guest Review Snippet' },
-  { id: 'A5wjOYes6Zs', type: 'short', topic: 'Culture', title: 'Northern Pakistan Views' },
-  { id: 'A5wjOYes6Zs', type: 'short', topic: 'Tourism', title: 'Beautiful Mountains of GB' },
-  { id: 'A5wjOYes6Zs', type: 'short', topic: 'Gilgit-Baltistan', title: 'Tour Highlights' },
-  { id: 'A5wjOYes6Zs', type: 'short', topic: 'Travel', title: 'Traveler Testimonial' },
-  { id: 'A5wjOYes6Zs', type: 'short', topic: 'Reviews', title: 'Visit North Way Guide' },
+// =========================================================================
+// 2. SISTER CHANNELS (Used in About.jsx)
+// =========================================================================
+export const sisterChannels = [
+  { name: 'Lagaam Clips', subs: '120K' },
+  { name: 'Lagaam Conversations', subs: '85K' },
+  { name: 'Lagaam Sports', subs: '45K' },
 ];
 
-export const byType = (t) => videos.filter((v) => v.type === t);
-export const getVideo = (id) => videos.find((v) => v.id === id);
-export const related = (v, n = 5) =>
-  videos
-    .filter((x) => x.id !== v.id && x.type === v.type)
-    .sort((a, b) => (b.topic === v.topic) - (a.topic === v.topic))
-    .slice(0, n);
+// =========================================================================
+// 3. TOPICS & TOPIC BLURBS (Works as both object and function)
+// =========================================================================
+export const TOPICS = [
+  'Power & Politics',
+  'Underworld & Crime',
+  'Untold History',
+  'Economic Realities',
+  'Investigative Journalism',
+  'Culture & Society',
+];
 
 export const topicBlurb = {
-  Travel: 'Guided tours and mountain adventures in Pakistan.',
-  Culture: 'Local hospitality, traditions, and heritage.',
-  'Gilgit-Baltistan': 'High-altitude valleys, lakes, and mountain peaks.',
-  Tourism: 'Safe and memorable travel itineraries.',
-  Reviews: 'Honest reviews and experiences from international guests.',
+  'Power & Politics': 'Investigations into institutions, elections, intelligence, and political history.',
+  'Underworld & Crime': 'Katcha dacoits, smuggling corridors, cyber gangs, and organised crime.',
+  'Untold History': 'Declassified files, forgotten archives, and the origins of modern Pakistan.',
+  'Economic Realities': 'Inflation, cartels, resource politics, and the cost of living.',
+  'Investigative Journalism': 'Deep-dive reporting on corruption, public funds, and accountability.',
+  'Culture & Society': 'Subcultures, forgotten traditions, and the stories shaping everyday life.',
 };
 
+export const TOPIC_BLURBS = topicBlurb;
+
+export const TYPE_LABEL = {
+  short: 'Short',
+  doc: 'Documentary',
+  podcast: 'Podcast',
+  video: 'Video',
+};
+
+// =========================================================================
+// 4. STATS & PREVIEWS
+// =========================================================================
+export const previewRange = Object.assign(
+  (v) => [10, 25],
+  { start: 10, end: 25, 0: 10, 1: 25 }
+);
+
 export const stats = [
-  { value: 89, suffix: '', decimals: 0, label: 'YouTube subscribers' },
-  { value: 15, suffix: '+', decimals: 0, label: 'Videos published' },
-  { value: 5, suffix: 'K+', decimals: 0, label: 'Monthly Viewers' },
+  { value: 0, suffix: '', decimals: 0, label: 'YouTube subscribers' },
+  { value: 0, suffix: '+', decimals: 0, label: 'Videos published' },
+  { value: 0, suffix: '+', decimals: 0, label: 'Total Channel Views' },
   { value: 1, suffix: 'K', decimals: 0, label: 'Instagram followers' },
 ];
 
-export const sisterChannels = [];
+export const videos = [];
+
+// =========================================================================
+// 5. THUMBNAILS & URL HELPERS
+// =========================================================================
+export function thumb(v, quality = 'maxresdefault') {
+  if (!v) return '';
+  const id = typeof v === 'string' ? v : v?.id;
+  if (!id) return '';
+  return `https://i.ytimg.com/vi/${id}/${quality}.jpg`;
+}
+
+export function thumbSmall(v) {
+  return thumb(v, 'mqdefault');
+}
+
+export function youtubeUrl(v) {
+  if (!v) return CHANNEL.youtube;
+  const id = typeof v === 'string' ? v : v?.id;
+  return `https://www.youtube.com/watch?v=${id}`;
+}
+
+export function watchHref(v) {
+  const id = typeof v === 'string' ? v : v?.id;
+  return id ? `/watch/${id}` : '/videos';
+}
+
+// =========================================================================
+// 6. VIDEO QUERY HELPERS & ALIASES
+// =========================================================================
+export function getVideos(list = videos) {
+  return list || [];
+}
+export const allVideos = getVideos;
+
+export function getVideo(id, list = videos) {
+  return (list || []).find((v) => v?.id === id);
+}
+export const byId = getVideo;
+
+export function getFeaturedVideos(list = videos) {
+  return (list || []).filter((v) => v?.featured);
+}
+export const featured = getFeaturedVideos;
+
+export function getLatestVideos(limit = 4, list = videos) {
+  return (list || []).slice(0, limit);
+}
+export const latest = getLatestVideos;
+
+export function getVideosByType(type, list = videos) {
+  return (list || []).filter((v) => v?.type === type);
+}
+export const byType = getVideosByType;
+
+export function getVideosByTopic(topic, list = videos) {
+  return (list || []).filter((v) => v?.topic === topic);
+}
+export const byTopic = getVideosByTopic;
+
+export function getRelatedVideos(id, limit = 4, list = videos) {
+  const current = getVideo(id, list);
+  if (!current) return getLatestVideos(limit, list);
+  return (list || [])
+    .filter((v) => v?.id !== id && (v?.type === current?.type || v?.topic === current?.topic))
+    .slice(0, limit);
+}
+export const related = getRelatedVideos;
