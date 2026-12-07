@@ -19,7 +19,7 @@ const SOCIALS = [
 ];
 
 export default function Contact() {
-  useTitle('Contact — Lagaam');
+  useTitle('Contact | Lagaam');
   const [form, setForm] = useState(empty);
   const [sent, setSent] = useState(false);
 
