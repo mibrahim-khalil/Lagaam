@@ -30,7 +30,7 @@ const FAQ = [
 ];
 
 export default function Support() {
-  useTitle('Support Lagaam');
+  useTitle('Support | Lagaam');
 
   return (
     <>
