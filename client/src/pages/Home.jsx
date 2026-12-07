@@ -21,7 +21,7 @@ const MARQUEE = [...TOPICS, 'Documentaries', 'Podcasts', 'Shorts'].map((n) => n.
 const GoArrow = () => <span className="icon-go"><Icon name="arrow" /></span>;
 
 export default function Home() {
-  useTitle("Lagaam — Stories Pakistan Doesn't Tell");
+  useTitle("Lagaam | Stories Pakistan Doesn't Tell");
   const navigate = useNavigate();
   const shortsRail = useRail();
 
