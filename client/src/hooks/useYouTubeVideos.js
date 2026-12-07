@@ -1,12 +1,8 @@
 import { useEffect, useState } from 'react';
 import { videos as defaultVideos, stats as defaultStats } from '../data/data.js';
 
-// =========================================================================
-// ⚙️ REPLACE WITH YOUR REAL YOUTUBE DETAILS
-// =========================================================================
-const YOUTUBE_CHANNEL_ID = import.meta.env.VITE_YOUTUBE_CHANNEL_ID || '';
+const CHANNEL_INPUT = import.meta.env.VITE_YOUTUBE_CHANNEL_ID || 'UCpDXYaO0T1tAYFzMjh7lFsw';
 const YOUTUBE_API_KEY = import.meta.env.VITE_YOUTUBE_API_KEY || '';
-// =========================================================================
 
 function parseISO8601Duration(durationString) {
   if (!durationString) return 0;
@@ -26,30 +22,40 @@ export function useYouTubeVideos() {
 
   useEffect(() => {
     async function fetchLiveData() {
-      if (
-        !YOUTUBE_CHANNEL_ID ||
-        YOUTUBE_CHANNEL_ID === 'YOUR_YOUTUBE_CHANNEL_ID' ||
-        !YOUTUBE_API_KEY ||
-        YOUTUBE_API_KEY === 'YOUR_YOUTUBE_API_KEY'
-      ) {
+      if (!YOUTUBE_API_KEY) {
+        console.warn('[YouTube API] No VITE_YOUTUBE_API_KEY found in .env');
         setLoading(false);
         return;
       }
 
       try {
-        // 1. FETCH LIVE CHANNEL STATISTICS (Subscribers, Total Videos, Total Views)
-        const channelUrl = `https://www.googleapis.com/youtube/v3/channels?part=statistics&id=${YOUTUBE_CHANNEL_ID}&key=${YOUTUBE_API_KEY}`;
+        // Support both Channel ID (UC...) and Channel Handle (@LagaamtvOfficial)
+        const isChannelId = CHANNEL_INPUT.startsWith('UC');
+        const channelQuery = isChannelId
+          ? `id=${CHANNEL_INPUT}`
+          : `forHandle=${CHANNEL_INPUT.replace('@', '')}`;
+
+        const channelUrl = `https://www.googleapis.com/youtube/v3/channels?part=statistics,contentDetails&${channelQuery}&key=${YOUTUBE_API_KEY}`;
+        
         const channelRes = await fetch(channelUrl);
         const channelData = await channelRes.json();
 
+        if (channelData.error) {
+          console.error('[YouTube API Error]:', channelData.error.message);
+          setLoading(false);
+          return;
+        }
+
         if (channelData.items && channelData.items.length > 0) {
-          const statsData = channelData.items[0].statistics;
+          const channelItem = channelData.items[0];
+          const statsData = channelItem.statistics || {};
           const subCount = Number(statsData.subscriberCount || 0);
           const videoCount = Number(statsData.videoCount || 0);
           const viewCount = Number(statsData.viewCount || 0);
 
-          // Format Channel Stats for Counter
-          const liveStats = [
+          console.log('[YouTube API Live Stats]:', { subCount, videoCount, viewCount });
+
+          setChannelStats([
             {
               value: subCount >= 1000000 ? subCount / 1000000 : subCount >= 1000 ? subCount / 1000 : subCount,
               suffix: subCount >= 1000000 ? 'M' : subCount >= 1000 ? 'K' : '',
@@ -69,60 +75,64 @@ export function useYouTubeVideos() {
               label: 'Total Channel Views',
             },
             {
-              value: 1, // Instagram followers placeholder / manual value
+              value: 1,
               suffix: 'K',
               decimals: 0,
               label: 'Instagram followers',
             },
-          ];
+          ]);
 
-          setChannelStats(liveStats);
-        }
+          // Fetch uploads
+          const uploadsPlaylistId = channelItem.contentDetails?.relatedPlaylists?.uploads;
+          if (uploadsPlaylistId) {
+            const playlistUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${uploadsPlaylistId}&maxResults=50&key=${YOUTUBE_API_KEY}`;
+            const playlistRes = await fetch(playlistUrl);
+            const playlistData = await playlistRes.json();
 
-        // 2. FETCH LIVE VIDEOS & SHORTS
-        const uploadsPlaylistId = YOUTUBE_CHANNEL_ID.replace(/^UC/, 'UU');
-        const playlistUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${uploadsPlaylistId}&maxResults=50&key=${YOUTUBE_API_KEY}`;
-        const playlistRes = await fetch(playlistUrl);
-        const playlistData = await playlistRes.json();
+            if (playlistData.items && playlistData.items.length > 0) {
+              const videoIds = playlistData.items
+                .map((item) => item.snippet?.resourceId?.videoId)
+                .filter(Boolean)
+                .join(',');
 
-        if (playlistData.items && playlistData.items.length > 0) {
-          const videoIds = playlistData.items
-            .map((item) => item.snippet?.resourceId?.videoId)
-            .filter(Boolean)
-            .join(',');
+              if (videoIds) {
+                const detailsUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=${videoIds}&key=${YOUTUBE_API_KEY}`;
+                const detailsRes = await fetch(detailsUrl);
+                const detailsData = await detailsRes.json();
 
-          const detailsUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=${videoIds}&key=${YOUTUBE_API_KEY}`;
-          const detailsRes = await fetch(detailsUrl);
-          const detailsData = await detailsRes.json();
+                if (detailsData.items && detailsData.items.length > 0) {
+                  const fetchedVideos = detailsData.items.map((item, index) => {
+                    const snippet = item.snippet;
+                    const title = snippet.title || '';
+                    const lowerTitle = title.toLowerCase();
+                    const durationSec = parseISO8601Duration(item.contentDetails?.duration);
 
-          if (detailsData.items && detailsData.items.length > 0) {
-            const fetchedVideos = detailsData.items.map((item, index) => {
-              const snippet = item.snippet;
-              const title = snippet.title || '';
-              const lowerTitle = title.toLowerCase();
-              const durationSec = parseISO8601Duration(item.contentDetails?.duration);
+                    const isShort =
+                      (durationSec > 0 && durationSec <= 61) ||
+                      lowerTitle.includes('#shorts') ||
+                      lowerTitle.includes('short') ||
+                      lowerTitle.includes('reel');
 
-              const isShort =
-                (durationSec > 0 && durationSec <= 61) ||
-                lowerTitle.includes('#shorts') ||
-                lowerTitle.includes('short') ||
-                lowerTitle.includes('reel');
+                    return {
+                      id: item.id,
+                      type: isShort ? 'short' : 'doc',
+                      featured: index < 3,
+                      topic: isShort ? 'Short' : 'Documentary',
+                      title,
+                      desc: snippet.description || 'Watch on Lagaam Official.',
+                    };
+                  });
 
-              return {
-                id: item.id,
-                type: isShort ? 'short' : 'doc',
-                featured: index < 3,
-                topic: isShort ? 'Gilgit-Baltistan' : 'Travel',
-                title,
-                desc: snippet.description || 'Watch the full video on Lagaam Official.',
-              };
-            });
-
-            setVideos(fetchedVideos);
+                  setVideos(fetchedVideos);
+                }
+              }
+            }
           }
+        } else {
+          console.warn('[YouTube API] No channel found for:', CHANNEL_INPUT);
         }
       } catch (error) {
-        console.error('Error fetching live YouTube data:', error);
+        console.error('[YouTube API Exception]:', error);
       } finally {
         setLoading(false);
       }
