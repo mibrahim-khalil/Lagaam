@@ -6,14 +6,11 @@ import PageHero from '../components/ui/PageHero.jsx';
 import CtaBand from '../components/ui/CtaBand.jsx';
 import useRail from '../hooks/useRail.js';
 import { RailButtons, RailTrack } from '../components/ui/Rail.jsx';
-import { VideoCard, FeatureCard, MiniCard } from '../components/video/VideoCards.jsx';
+import { VideoCard, FeatureCard, MiniCard, EmptyState } from '../components/video/VideoCards.jsx';
 import { SubscribeButton, SubscribeStrip, CenterCta } from '../components/ui/Subscribe.jsx';
 import useTitle from '../hooks/useTitle.js';
+import { useYouTubeVideos } from '../hooks/useYouTubeVideos.js';
 
-const docs = byType('doc');
-const featured = docs.filter((v) => v.featured);
-
-/** One carousel of documentaries for a topic. Rows with more than three cards get arrows and an auto-loop. */
 function TopicRow({ topic, list }) {
   const long = list.length > 3;
   const rail = useRail({ autoplay: long ? 3800 : 0 });
@@ -21,16 +18,22 @@ function TopicRow({ topic, list }) {
     <Reveal>
       <div className="head-row" style={{ marginBottom: '1rem' }}>
         <div style={{ display: 'flex', gap: '.9rem', alignItems: 'center' }}>
-          <span className="tile-icon" style={{ position: 'static', transform: 'none' }}><Icon name={TOPIC_ICON[topic]} /></span>
+          <span className="tile-icon" style={{ position: 'static', transform: 'none' }}>
+            <Icon name={TOPIC_ICON?.[topic] || 'film'} />
+          </span>
           <div>
             <h3 style={{ fontSize: '2rem' }}>{topic}</h3>
-            <p style={{ margin: '.2rem 0 0', color: 'var(--muted)', fontSize: '.9rem' }}>{topicBlurb[topic]}</p>
+            <p style={{ margin: '.2rem 0 0', color: 'var(--muted)', fontSize: '.9rem' }}>
+              {topicBlurb[topic]}
+            </p>
           </div>
         </div>
         {long && <RailButtons rail={rail} />}
       </div>
       <RailTrack rail={rail} variant="wide">
-        {list.map((v, i) => <VideoCard key={v.id} v={v} i={i} />)}
+        {list.map((v, i) => (
+          <VideoCard key={v.id} v={v} i={i} />
+        ))}
       </RailTrack>
     </Reveal>
   );
@@ -38,7 +41,13 @@ function TopicRow({ topic, list }) {
 
 export default function Documentaries() {
   useTitle('Documentaries — Lagaam');
-  const rows = TOPICS.map((t) => ({ t, list: docs.filter((v) => v.topic === t) })).filter((r) => r.list.length);
+  const { videos } = useYouTubeVideos();
+
+  const docs = byType('doc', videos);
+  const featured = docs.filter((v) => v.featured);
+  const rows = TOPICS.map((t) => ({ t, list: docs.filter((v) => v.topic === t) })).filter(
+    (r) => r.list.length
+  );
 
   return (
     <>
@@ -49,34 +58,56 @@ export default function Documentaries() {
         title="Documentaries"
         lede="Deep dives into power, crime, politics and history: the stories behind the headlines."
       >
-        <a className="btn btn-primary" href="#library"><Icon name="play" /> Browse the library <span className="icon-go"><Icon name="arrow" /></span></a>
-        <Link className="btn btn-secondary" to="/videos?type=doc">Filter and search <span className="icon-go"><Icon name="arrow" /></span></Link>
+        <a className="btn btn-primary" href="#library">
+          <Icon name="play" /> Browse the library <span className="icon-go"><Icon name="arrow" /></span>
+        </a>
+        <Link className="btn btn-secondary" to="/videos?type=doc">
+          Filter and search <span className="icon-go"><Icon name="arrow" /></span>
+        </Link>
       </PageHero>
-      <SubscribeStrip title="Documentaries, first" text="Join 1.25M subscribers and watch every new one on release day." />
+
+      <SubscribeStrip title="Documentaries, first" text="Subscribe to watch every new release on day one." />
 
       <section className="section">
         <div className="container">
-          <Reveal as="header" className="section-head"><span className="pill">Featured</span><h2>Start here</h2></Reveal>
-          <div className="featured">
-            <FeatureCard v={featured[0]} subscribe />
-            <div className="mini-stack">
-              {featured.slice(1, 4).map((v, i) => <MiniCard key={v.id} v={v} i={i + 1} />)}
+          <Reveal as="header" className="section-head">
+            <span className="pill">Featured</span>
+            <h2>Start here</h2>
+          </Reveal>
+          {featured.length > 0 || docs.length > 0 ? (
+            <div className="featured">
+              {featured[0] ? <FeatureCard v={featured[0]} subscribe /> : <FeatureCard v={docs[0]} subscribe />}
+              <div className="mini-stack">
+                {(featured.slice(1, 4).length > 0 ? featured.slice(1, 4) : docs.slice(1, 4)).map((v, i) => (
+                  <MiniCard key={v.id} v={v} i={i + 1} />
+                ))}
+              </div>
             </div>
-          </div>
+          ) : (
+            <EmptyState />
+          )}
         </div>
       </section>
 
       <section className="section section-alt" id="library">
         <div className="container">
           <Reveal as="header" className="section-head head-row">
-            <div><span className="pill">By topic</span><h2>Pick a rabbit hole</h2></div>
+            <div>
+              <span className="pill">By topic</span>
+              <h2>Pick a rabbit hole</h2>
+            </div>
             <SubscribeButton label="Subscribe" />
           </Reveal>
-          <div id="topicRows" style={{ display: 'grid', gap: '3.2rem' }}>
-            {rows.map((r) => <TopicRow key={r.t} topic={r.t} list={r.list} />)}
-          </div>
+          {rows.length > 0 ? (
+            <div id="topicRows" style={{ display: 'grid', gap: '3.2rem' }}>
+              {rows.map((r) => (
+                <TopicRow key={r.t} topic={r.t} list={r.list} />
+              ))}
+            </div>
+          ) : (
+            <EmptyState />
+          )}
           <CenterCta label="Subscribe for new documentaries" />
-          <p className="note">The demo shows the documentaries we have so far. The live site will list the full catalogue from the YouTube channel.</p>
         </div>
       </section>
 
