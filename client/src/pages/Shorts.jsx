@@ -15,7 +15,7 @@ const shorts = byType('short');
 const topics = ['all', ...TOPICS.filter((t) => shorts.some((s) => s.topic === t))];
 
 export default function Shorts() {
-  useTitle('Shorts — Lagaam');
+  useTitle('Shorts | Lagaam');
   // One section: topic chips filter a carousel, and "Show all" turns it into a grid.
   const [topic, setTopic] = useState('all');
   const [showAll, setShowAll] = useState(false);
